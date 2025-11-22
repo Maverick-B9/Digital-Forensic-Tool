@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"> <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Digital Forensics Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic_theme.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header">
+        <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Digital Forensics Tool Logo" class="header-logo">
+        <div class="header-user-info">
+            {% if session.loggedin %}
+                <span>User: {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-action">Logout</a> {% endif %}
+            <button id="theme-toggle" title="Toggle light/dark mode">Dark Mode</button>
+        </div>
+    </header>
+
+    <div class="flash-messages-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category if category in ['danger', 'warning', 'success', 'info'] else 'info' }}" role="alert">
+                    {{ message }}
+                    <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';" aria-label="Close">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    </div>
+    <main>
+        <section id="collect">
+            <h2>:: Collect Evidence</h2>
+            <p>Upload the target file for forensic investigation.</p>
+            <form method="post" action="{{ url_for('index') }}" enctype="multipart/form-data">
+                <label for="evidence-file">Select Evidence File:</label>
+                <input type="file" id="evidence-file" name="evidence-file" required>
+                <button type="submit">Upload & Initiate</button>
+                {% if current_filename %}
+                 <p style="margin-top: 1rem; font-style: italic; opacity: 0.8;">Current active file: {{ current_filename }}</p>
+                {% endif %}
+            </form>
+        </section>
+
+        <section id="preserve">
+            <h2>:: Preserve Integrity</h2>
+            <p>Generate a cryptographic hash of the active file to ensure its integrity state.</p>
+            {% if current_filename %}
+            <form id="preserve-form" onsubmit="preserveEvidence(event)">
+                <label for="algorithm">Select Hashing Algorithm:</label>
+                <select id="algorithm" name="algorithm" required>
+                    <option value="sha256">SHA-256</option>
+                    <option value="sha512">SHA-512</option>
+                    <option value="md5">MD5 (Legacy)</option>
+                </select>
+                <button type="submit">Generate Hash</button>
+            </form>
+            <label for="preserve-result" style="margin-top: 1rem; display: block;">Preservation Result:</label>
+            <div id="preserve-result">
+                Awaiting hash generation...
+            </div>
+            {% else %}
+            <p><i>Upload a file first to enable preservation.</i></p>
+            {% endif %}
+        </section>
+
+        <section id="analyze">
+            <h2>:: Analyze Data Stream</h2>
+            <p>Execute analysis modules on the active file and retrieve the report.</p>
+            {% if current_filename %}
+            <form id="analyze-form" onsubmit="analyzeEvidence(event)">
+                <label for="analysis_type">Select Analysis Module:</label>
+                <select id="analysis_type" name="analysis_type" required>
+                    <option value="metadata">File Metadata Scan</option>
+                    <option value="strings">ASCII/UTF-8 String Extraction</option>
+                    </select>
+                <button type="submit">Analyze & Download Report</button>
+            </form>
+            <label for="analyze-result" style="margin-top: 1rem; display: block;">Analysis Status:</label>
+            <div id="analyze-result">
+                Awaiting analysis initiation...
+            </div>
+             {% else %}
+            <p><i>Upload a file first to enable analysis.</i></p>
+            {% endif %}
+        </section>
+
+        <section id="case-notes">
+            <h2>:: Log Investigation Notes</h2>
+            <p>Append timestamped notes to specific case identifiers.</p>
+            <form method="post" action="{{ url_for('index') }}"> <label for="case_id">Case Identifier:</label>
+                <input type="text" id="case_id" name="case_id" required placeholder="e.g., CASE-001">
+                <label for="notes">Analyst Notes:</label>
+                <textarea id="notes" name="notes" required placeholder="Enter observations, findings, actions..."></textarea>
+                <button type="submit">Add Notes Log</button>
+            </form>
+        </section>
+
+        <section id="search-cases">
+            <h2>:: Query Case Logs</h2>
+            <p>Search for keywords across all logged case notes.</p>
+             <form method="post" action="{{ url_for('index') }}"> <label for="search_query">Search Term:</label>
+                <input type="text" id="search_query" name="search_query" required placeholder="Enter keyword...">
+                <button type="submit">Execute Query</button>
+             </form>
+            {% if search_results is defined and search_results is not none %}
+                <div class="results-container search-results-container" style="margin-top: 1.5rem;"> <h3>Query Results:</h3>
+                    {% if search_results %}
+                        {% for case, notes in search_results.items() %}
+                            <h4>Case {{ case }}</h4>
+                            <ul>
+                                {% for note in notes %}
+                                    <li>{{ note }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endfor %}
+                    {% else %}
+                        <p><i>No results found for your query.</i></p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            </section>
+
+         <section id="view-all-cases">
+             <h2>:: Access Case Archive</h2>
+             <p>Review all logged notes across different cases.</p>
+             <a href="{{ url_for('view_cases') }}" class="btn-action">View All Case Logs</a>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; {{ current_year }} Digital Forensics Terminal // Access Restricted</p>
+     </footer>
+
+    <script>
+        // Theme Toggle Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            // Apply theme on load
+            const currentTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            if (themeToggle) {
+                themeToggle.innerText = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode'; // Set initial text
+            }
+
+            // Toggle logic
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function() {
+                    const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    themeToggle.innerText = newTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+                });
+            }
+             // Update data-theme attribute if not set initially
+             if (!document.documentElement.hasAttribute('data-theme')) {
+                 document.documentElement.setAttribute('data-theme', currentTheme);
+             }
+        });
+
+        // Preserve Evidence AJAX Function (Use url_for for endpoint)
+        async function preserveEvidence(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const resultDiv = document.getElementById('preserve-result');
+            resultDiv.innerText = "Processing hash generation...";
+            resultDiv.style.color = 'var(--text-color)'; // Reset color
+
+            try {
+                const response = await fetch("{{ url_for('preserve_evidence') }}", { // Use url_for
+                    method: 'POST',
+                    body: formData
+                });
+                const responseText = await response.text(); // Get text first
+
+                if (response.ok) {
+                    try {
+                        const result = JSON.parse(responseText);
+                        resultDiv.innerText = `Status: Success\n---\nFilename: ${result.filename}\nAlgorithm: ${result.algorithm.toUpperCase()}\nHash: ${result.hash}\nMessage: ${result.message || ''}`;
+                        resultDiv.style.color = 'var(--primary-glow-color)';
+                    } catch(e) {
+                        console.error("Failed to parse JSON success response:", e, responseText);
+                        resultDiv.innerText = "Error: Received unexpected success response format.";
+                        resultDiv.style.color = '#dc3545';
+                    }
+                } else {
+                     try {
+                        const error = JSON.parse(responseText);
+                        resultDiv.innerText = `Error (${response.status}): ${error.error || 'Preservation failed.'}`;
+                     } catch(e) {
+                         console.error("Failed to parse JSON error response:", e, responseText);
+                         resultDiv.innerText = `Error (${response.status}): Unknown server error.`;
+                     }
+                     resultDiv.style.color = '#dc3545';
+                }
+            } catch (error) {
+                console.error("Network error preserving evidence:", error);
+                resultDiv.innerText = "Network Error: Could not communicate with server.";
+                resultDiv.style.color = '#dc3545';
+            }
+        }
+
+        // Analyze Evidence AJAX Function (Use url_for for endpoint)
+        async function analyzeEvidence(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const resultDiv = document.getElementById('analyze-result');
+            resultDiv.innerText = "Initiating analysis module...";
+            resultDiv.style.color = 'var(--text-color)'; // Reset color
+
+            try {
+                const response = await fetch("{{ url_for('analyze_evidence') }}", { // Use url_for
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const contentType = response.headers.get("content-type");
+                    if (contentType && contentType.includes("application/pdf")) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        const disposition = response.headers.get('content-disposition');
+                        let filename = `analysis_report_${Date.now()}.pdf`;
+                        if (disposition && disposition.indexOf('attachment') !== -1) {
+                            const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                            const matches = filenameRegex.exec(disposition);
+                            if (matches != null && matches[1]) {
+                                filename = matches[1].replace(/['"]/g, '');
+                            }
+                        }
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        resultDiv.innerText = "Analysis complete. Report download initiated.";
+                        resultDiv.style.color = 'var(--primary-glow-color)';
+                    } else {
+                        const responseText = await response.text();
+                        console.error("Received non-PDF success response:", responseText);
+                        resultDiv.innerText = "Error: Received unexpected success response type.";
+                        resultDiv.style.color = '#dc3545';
+                    }
+                } else {
+                     // Since analyze redirects on Flask error, we might not get JSON here
+                     // But we can display a generic message based on status
+                     resultDiv.innerText = `Error (${response.status}): Analysis failed. Check main page messages or server logs.`;
+                     resultDiv.style.color = '#dc3545';
+                }
+            } catch (error) {
+                console.error("Network error analyzing evidence:", error);
+                resultDiv.innerText = "Network Error: Could not communicate with server.";
+                resultDiv.style.color = '#dc3545';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+/* Import Fonts & Re-declare Variables (or import from a shared file) */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap');
+
+:root {
+    --primary-glow-color: #00ffff; 
+    --secondary-glow-color: #9400d3; 
+    --background-color: #0a0a1e; 
+    --card-background-color: rgba(15, 15, 35, 0.85); 
+    --text-color: #e0e0e0;
+    --heading-color: var(--primary-glow-color);
+    --link-color: var(--primary-glow-color);
+    --input-background: rgba(255, 255, 255, 0.05);
+    --input-border: rgba(0, 255, 255, 0.3);
+    --input-focus-border: var(--primary-glow-color);
+    --button-bg-color: var(--primary-glow-color);
+    --button-text-color: var(--background-color);
+    --button-hover-bg: #00e0e0;
+    --button-hover-shadow: 0 0 15px var(--primary-glow-color);
+    --section-border: rgba(0, 255, 255, 0.2);
+    --code-bg-color: rgba(0, 0, 0, 0.3);
+    --code-text-color: #f0f0f0;
+    --alert-danger-bg: rgba(220, 53, 69, 0.2);
+    --alert-danger-border: rgba(220, 53, 69, 0.5);
+    --alert-success-bg: rgba(25, 135, 84, 0.2);
+    --alert-success-border: rgba(25, 135, 84, 0.5);
+    --alert-warning-bg: rgba(255, 193, 7, 0.2);
+    --alert-warning-border: rgba(255, 193, 7, 0.5);
+    --alert-info-bg: rgba(13, 202, 240, 0.2);
+    --alert-info-border: rgba(13, 202, 240, 0.5);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    
+    background-image:
+        linear-gradient(rgba(10, 10, 30, 0.95), rgba(10, 10, 30, 0.95)),
+        radial-gradient(ellipse at center, rgba(148, 0, 211, 0.05) 0%, rgba(10, 10, 30, 0) 70%);
+    background-attachment: fixed; 
+}
+
+
+header.main-header {
+    background-color: rgba(10, 10, 30, 0.7);
+    backdrop-filter: blur(8px);
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky; /* Keep header visible */
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--section-border);
+}
+
+header.main-header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    margin: 0;
+    color: var(--heading-color);
+    text-shadow: 0 0 5px var(--heading-color);
+}
+
+nav.main-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 1.5rem;
+}
+
+nav.main-nav a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    padding: 0.5rem 0; /* Add padding for easier clicking */
+    position: relative; /* For underline effect */
+}
+nav.main-nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--primary-glow-color);
+    transition: width 0.3s ease;
+}
+
+
+nav.main-nav a:hover, nav.main-nav a:focus {
+    color: var(--primary-glow-color);
+    text-shadow: 0 0 3px var(--primary-glow-color);
+    outline: none;
+}
+nav.main-nav a:hover::after {
+     width: 100%;
+}
+
+
+/* User Info & Logout */
+.header-user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.header-user-info span {
+    opacity: 0.8;
+}
+.header-user-info a,
+#theme-toggle {
+    color: var(--text-color);
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.header-user-info a:hover,
+#theme-toggle:hover {
+    background-color: rgba(0, 255, 255, 0.1);
+    color: var(--primary-glow-color);
+    box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+}
+
+/* Main Content Area */
+main {
+    padding: 2rem 5%;
+    max-width: 1200px; /* Limit content width */
+    margin: 2rem auto; /* Center content */
+}
+
+/* Section Styling */
+main section {
+    background-color: var(--card-background-color);
+    border: 1px solid var(--section-border);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(3px);
+}
+
+main section h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--heading-color);
+    margin-top: 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--section-border);
+    padding-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+/* Form Elements Styling */
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: rgba(224, 224, 224, 0.9);
+    font-size: 0.95rem;
+}
+
+input[type="text"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    margin-bottom: 1rem;
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    color: var(--text-color);
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input[type="file"] {
+    padding: 0.5rem; /* Adjust file input padding */
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button[type="submit"],
+.btn-action { /* Add class for other buttons if needed */
+    padding: 0.7rem 1.5rem;
+    background-color: var(--button-bg-color);
+    color: var(--button-text-color);
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block; /* Ensure buttons behave */
+    margin-top: 0.5rem; /* Add some space above buttons */
+}
+
+button[type="submit"]:hover,
+.btn-action:hover {
+    background-color: var(--button-hover-bg);
+    box-shadow: var(--button-hover-shadow);
+    outline: none;
+}
+button[type="submit"]:active,
+.btn-action:active {
+     transform: translateY(1px);
+}
+
+
+/* Result Display Areas */
+#preserve-result,
+#analyze-result {
+    margin-top: 1.5rem;
+    background-color: var(--code-bg-color);
+    padding: 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--input-border);
+    white-space: pre-wrap; /* Preserve formatting */
+    word-wrap: break-word; /* Break long words */
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--code-text-color);
+    min-height: 3em; /* Ensure visibility even when empty */
+    overflow-x: auto; /* Add scrollbar if needed */
+}
+
+/* Search Results Styling */
+.search-results-container h3 {
+    color: var(--primary-glow-color);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+.search-results-container ul {
+    list-style: none;
+    padding-left: 0;
+}
+.search-results-container li {
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 3px;
+    border-left: 3px solid var(--primary-glow-color);
+    font-size: 0.95rem;
+}
+
+
+/* Flash Messages Styling (same as login) */
+.flash-messages-container {
+     padding: 0 5%; /* Match main padding */
+     max-width: 1200px;
+     margin: 1rem auto -1rem auto; /* Pull subsequent content up slightly */
+}
+.alert {
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    position: relative;
+    background-color: var(--card-background-color); /* Match section bg */
+}
+.alert-danger { color: #f8d7da; border-color: var(--alert-danger-border); }
+.alert-success { color: #d1e7dd; border-color: var(--alert-success-border); }
+.alert-warning { color: #fff3cd; border-color: var(--alert-warning-border); }
+.alert-info { color: #cff4fc; border-color: var(--alert-info-border); }
+.close-alert { /* Basic styling, needs JS for functionality */
+    float: right;
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+.close-alert:hover { opacity: 1; }
+
+/* Utility */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    header.main-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem 3%;
+    }
+    header.main-header h1 {
+        margin-bottom: 0.5rem;
+    }
+    nav.main-nav ul {
+        flex-wrap: wrap; /* Allow nav items to wrap */
+        gap: 0.5rem 1rem;
+        margin-top: 0.5rem;
+    }
+    .header-user-info {
+         margin-top: 0.5rem;
+         align-self: flex-end; /* Align user info to the right */
+    }
+    main {
+        padding: 1.5rem 3%;
+        margin: 1rem auto;
+    }
+    main section {
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    header.main-header h1 {
+        font-size: 1.5rem;
+    }
+    .header-user-info {
+         width: 100%;
+         justify-content: space-between; /* Space out items */
+    }
+    main section h2 {
+        font-size: 1.5rem;
+    }
+    label, input, select, textarea, button, .btn-action {
+        font-size: 0.9rem;
+    }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"> <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Digital Forensics Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic_theme.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="auth-container"> <div class="auth-form-wrapper active"> <div class="auth-card">
+            <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Forensic Tool Logo" class="auth-logo">
+            <h2>Register Unit</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category in ['danger', 'warning', 'success', 'info'] else 'info' }}" role="alert">
+                                {{ message }}
+                                <button type="button" class="close-alert" onclick="this.parentElement.style.display='none'">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password (min 6 chars)</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn-action">Register</button>
+            </form>
+            <div class="auth-link-container">
+                <p>Already have clearance? <a href="{{ url_for('login') }}">Access Terminal</a></p>
+            </div>
+        </div>
+    </div>
+     <script>
+        // Apply theme on load for register page
+         document.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+             // No theme toggle button on this page usually
+         });
+     </script>
+</body>
+</html>

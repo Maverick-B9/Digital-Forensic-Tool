@@ -1,0 +1,496 @@
+/* Import Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap');
+
+:root {
+    --primary-glow-color: #00ffff; /* Cyan / Aqua */
+    --secondary-glow-color: #9400d3; /* Dark Violet */
+    --background-color: #0a0a1e; /* Very dark blue/purple */
+    --card-background-color: rgba(15, 15, 35, 0.85); /* Consistent card background */
+    --text-color: #e0e0e0;
+    --heading-color: var(--primary-glow-color);
+    --link-color: var(--primary-glow-color);
+    --input-background: rgba(255, 255, 255, 0.05);
+    --input-border: rgba(0, 255, 255, 0.3);
+    --input-focus-border: var(--primary-glow-color);
+    --button-bg-color: var(--primary-glow-color);
+    --button-text-color: var(--background-color);
+    --button-hover-bg: #00e0e0;
+    --button-hover-shadow: 0 0 15px var(--primary-glow-color);
+    --section-border: rgba(0, 255, 255, 0.2);
+    --code-bg-color: rgba(0, 0, 0, 0.3);
+    --code-text-color: #f0f0f0;
+    --alert-danger-bg: rgba(220, 53, 69, 0.2);
+    --alert-danger-border: rgba(220, 53, 69, 0.5);
+    --alert-success-bg: rgba(25, 135, 84, 0.2);
+    --alert-success-border: rgba(25, 135, 84, 0.5);
+    --alert-warning-bg: rgba(255, 193, 7, 0.2);
+    --alert-warning-border: rgba(255, 193, 7, 0.5);
+    --alert-info-bg: rgba(13, 202, 240, 0.2);
+    --alert-info-border: rgba(13, 202, 240, 0.5);
+}
+
+/* --- Global Styles & Body --- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    background-image:
+        linear-gradient(rgba(10, 10, 30, 0.95), rgba(10, 10, 30, 0.95)),
+        radial-gradient(ellipse at center, rgba(148, 0, 211, 0.05) 0%, rgba(10, 10, 30, 0) 70%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* --- Login/Register Specific Centering --- */
+.auth-container { /* Use this for login/register body */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 1rem;
+    overflow: hidden; /* Hide scrollbars during transition */
+    position: relative; /* Needed for absolute positioning of children */
+    width: 100%;
+}
+
+/* --- Main Header (for index.html, cases.html) --- */
+header.main-header {
+    background-color: rgba(10, 10, 30, 0.7);
+    backdrop-filter: blur(8px);
+    padding: 1rem 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--section-border);
+}
+
+.header-logo {
+    height: 50px;
+    max-height: 50px;
+    width: auto;
+    display: block;
+    animation: fadeIn 1.5s ease-in-out; /* Fade-in for header logo */
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+nav.main-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 1.5rem;
+}
+
+nav.main-nav a {
+    color: var(--text-color);
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    padding: 0.5rem 0;
+    position: relative;
+}
+nav.main-nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--primary-glow-color);
+    transition: width 0.3s ease;
+}
+nav.main-nav a:hover, nav.main-nav a:focus {
+    color: var(--primary-glow-color);
+    text-shadow: 0 0 3px var(--primary-glow-color);
+    outline: none;
+}
+nav.main-nav a:hover::after {
+     width: 100%;
+}
+
+.header-user-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.header-user-info span {
+    opacity: 0.8;
+}
+.header-user-info a,
+#theme-toggle {
+    color: var(--text-color);
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.header-user-info a:hover,
+#theme-toggle:hover {
+    background-color: rgba(0, 255, 255, 0.1);
+    color: var(--primary-glow-color);
+    box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+}
+
+/* --- Main Content Area (for index.html, cases.html) --- */
+main {
+    padding: 2rem 5%;
+    max-width: 1200px;
+    margin: 1rem auto; /* Reduced top margin */
+}
+
+/* Section Styling */
+main section {
+    background-color: var(--card-background-color);
+    border: 1px solid var(--section-border);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(3px);
+}
+
+main section h2, .content-card h2 { /* Target h2 in sections and generic cards */
+    font-family: 'Orbitron', sans-serif;
+    color: var(--heading-color);
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--section-border);
+    padding-bottom: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* --- Login/Register Splash & Card Specific --- */
+.splash {
+    position: absolute;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 1s ease-out, transform 1s ease-out;
+    z-index: 2;
+    pointer-events: none;
+}
+.splash.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+.splash h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: var(--primary-glow-color);
+    text-shadow: 0 0 8px var(--primary-glow-color), 0 0 15px var(--secondary-glow-color);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+.splash p {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+.auth-form-wrapper { /* Renamed from login-form-wrapper */
+    position: absolute;
+    opacity: 0;
+    transform: scale(1.1);
+    transition: opacity 1s ease-in 0.5s, transform 1s ease-in 0.5s;
+    z-index: 1;
+    pointer-events: none;
+    width: 90%; /* Ensure it doesn't overflow */
+    max-width: 420px; /* Max width for auth cards */
+}
+.auth-form-wrapper.active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+
+.auth-card { /* Renamed from login-card */
+    background-color: var(--card-background-color);
+    padding: 2.5rem 3rem;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.1), 0 0 40px rgba(148, 0, 211, 0.05);
+    width: 100%;
+    backdrop-filter: blur(5px);
+    text-align: center;
+}
+.auth-card h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--primary-glow-color);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+.auth-logo { /* Renamed from login-logo */
+    max-width: 150px;
+    height: auto;
+    display: block;
+    margin: 0 auto 1.5rem auto;
+    border-radius: 50%;
+}
+
+/* --- Generic Content Card (for cases.html) --- */
+.content-card {
+     background-color: var(--card-background-color);
+     border: 1px solid var(--section-border);
+     border-radius: 8px;
+     padding: 2rem;
+     margin-bottom: 2.5rem;
+     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+     backdrop-filter: blur(3px);
+}
+
+
+/* --- Form Elements (Common) --- */
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: rgba(224, 224, 224, 0.9);
+    font-size: 0.95rem;
+}
+.input-group { /* Specific grouping for auth forms */
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+.input-group label {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="file"],
+select,
+textarea {
+    width: 100%;
+    padding: 0.8rem 1rem; /* Slightly increased padding */
+    margin-bottom: 1rem;
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    border-radius: 4px;
+    color: var(--text-color);
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif; /* Ensure consistent font */
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+input[type="file"] { padding: 0.6rem; } /* Adjust file input padding */
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+}
+textarea { min-height: 100px; resize: vertical; }
+
+button[type="submit"],
+.btn-action { /* Generic button class */
+    padding: 0.8rem 1.5rem;
+    background-color: var(--button-bg-color);
+    color: var(--button-text-color);
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    display: inline-block;
+    margin-top: 0.5rem;
+    text-align: center;
+}
+button[type="submit"]:hover,
+.btn-action:hover {
+    background-color: var(--button-hover-bg);
+    box-shadow: var(--button-hover-shadow);
+    outline: none;
+}
+button[type="submit"]:active,
+.btn-action:active {
+     transform: translateY(1px);
+}
+
+/* Link styling within cards/sections */
+.auth-card a, main section a, .content-card a {
+    color: var(--link-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: text-shadow 0.3s ease;
+}
+.auth-card a:hover, main section a:hover, .content-card a:hover {
+    text-decoration: underline;
+    text-shadow: 0 0 5px var(--primary-glow-color);
+}
+.auth-link-container { /* For register/login links at bottom of auth cards */
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: rgba(224, 224, 224, 0.7);
+}
+
+/* Result Display Areas (index.html) */
+#preserve-result,
+#analyze-result {
+    margin-top: 1.5rem;
+    background-color: var(--code-bg-color);
+    padding: 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--input-border);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--code-text-color);
+    min-height: 3em;
+    overflow-x: auto;
+}
+
+/* Search & Case Results Styling */
+.results-container h3, .results-container h4 { /* Target search and case view */
+    color: var(--primary-glow-color);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 500;
+}
+.results-container ul {
+    list-style: none;
+    padding-left: 0;
+}
+.results-container li {
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 0.7rem 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 3px;
+    border-left: 3px solid var(--primary-glow-color);
+    font-size: 0.95rem;
+    white-space: pre-wrap; /* Preserve note formatting */
+    word-wrap: break-word;
+}
+
+/* Flash Messages Styling */
+.flash-messages-container {
+     padding: 0 5%;
+     max-width: 1200px;
+     margin: 1rem auto -1rem auto;
+     position: relative; /* Allow positioning relative to this */
+     z-index: 110; /* Ensure flash messages are above header */
+}
+.alert {
+    padding: 0.8rem 1.2rem; /* More padding */
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 0.95rem; /* Slightly larger */
+    position: relative;
+    color: var(--text-color); /* Default color */
+    background-color: var(--card-background-color); /* Use card background */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+.alert-danger { border-left: 5px solid var(--alert-danger-border); }
+.alert-success { border-left: 5px solid var(--alert-success-border); }
+.alert-warning { border-left: 5px solid var(--alert-warning-border); }
+.alert-info { border-left: 5px solid var(--alert-info-border); }
+.close-alert {
+    float: right;
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    font-size: 1.4rem; /* Larger close button */
+    line-height: 1;
+    padding: 0 0 0 1rem; /* Space it from text */
+}
+.close-alert:hover { opacity: 1; }
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 1.5rem 5%;
+    margin-top: 3rem;
+    font-size: 0.85rem;
+    color: rgba(224, 224, 224, 0.5);
+    border-top: 1px solid var(--section-border);
+}
+
+/* Utility */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+/* Responsiveness */
+@media (max-width: 992px) {
+    header.main-header {
+        flex-direction: column; align-items: flex-start; padding: 1rem 3%;
+    }
+    header.main-header .header-logo { margin-bottom: 0.5rem; }
+    nav.main-nav ul { flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.5rem; }
+    .header-user-info { margin-top: 0.5rem; align-self: flex-end; }
+    main { padding: 1.5rem 3%; margin: 1rem auto; }
+    main section, .content-card { padding: 1.5rem; margin-bottom: 2rem; }
+    .flash-messages-container { padding: 0 3%; }
+
+}
+
+@media (max-width: 576px) {
+    .splash h1 { font-size: 2rem; }
+    .splash p { font-size: 1rem; }
+    .auth-card { padding: 1.5rem; }
+    .auth-card h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    header.main-header .header-logo { height: 40px; max-height: 40px; }
+    .header-user-info { width: 100%; justify-content: space-between; }
+    main section h2, .content-card h2 { font-size: 1.5rem; }
+    label, input, select, textarea, button, .btn-action { font-size: 0.9rem; }
+    button[type="submit"], .btn-action { padding: 0.7rem 1.2rem; }
+    .flash-messages-container { margin: 0.5rem auto -0.5rem auto; }
+    .alert { padding: 0.7rem 1rem; }
+}
+
+/* Theme Toggle */
+[data-theme="light"] {
+    --primary-glow-color: #0d6efd; /* Bootstrap primary blue */
+    --secondary-glow-color: #6f42c1; /* Bootstrap purple */
+    --background-color: #f8f9fa; /* Light grey */
+    --card-background-color: rgba(255, 255, 255, 0.95);
+    --text-color: #212529; /* Dark text */
+    --heading-color: #0d6efd;
+    --link-color: #0d6efd;
+    --input-background: rgba(0, 0, 0, 0.03);
+    --input-border: #ced4da;
+    --input-focus-border: #86b7fe; /* Light blue focus */
+    --button-bg-color: var(--primary-glow-color);
+    --button-text-color: #ffffff;
+    --button-hover-bg: #0b5ed7;
+    --button-hover-shadow: 0 0 8px rgba(13, 110, 253, 0.4);
+    --section-border: #dee2e6;
+    --code-bg-color: #e9ecef;
+    --code-text-color: #333;
+    /* Adjust alert colors for light theme if needed */
+}
+[data-theme="light"] body {
+     background-image: none; /* Simpler background for light theme */
+}
+/* Add more specific light theme overrides if necessary */

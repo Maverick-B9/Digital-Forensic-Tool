@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"> <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Digital Forensics Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic_theme.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="auth-container"> <div id="splash-text" class="splash active">
+        <h1>The truth is buried deep...</h1>
+        <p>Are you ready to unearth it?</p>
+    </div>
+
+    <div id="login-form-container" class="auth-form-wrapper"> <div class="auth-card"> <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Forensic Tool Logo" class="auth-logo"> <h2>ACCESS TERMINAL</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category in ['danger', 'warning', 'success', 'info'] else 'info' }}" role="alert">
+                                {{ message }}
+                                <button type="button" class="close-alert" onclick="this.parentElement.style.display='none'">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="input-group">
+                    <label for="username">Unit ID / Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label for="password">Passcode / Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-action">Authenticate</button> </form>
+            <div class="auth-link-container"> <p>Unauthorized access prohibited. <a href="{{ url_for('register') }}">Register Unit?</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const splashText = document.getElementById('splash-text');
+            const loginFormContainer = document.getElementById('login-form-container');
+
+            // Theme toggle logic (if needed on login page, usually in header)
+            const themeToggle = document.getElementById('theme-toggle'); // Add button if needed
+             if (themeToggle) {
+                const currentTheme = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                themeToggle.innerText = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+                 themeToggle.addEventListener('click', function() {
+                     const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                     document.documentElement.setAttribute('data-theme', newTheme);
+                     localStorage.setItem('theme', newTheme);
+                     themeToggle.innerText = newTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+                 });
+            } else { // Apply theme even if no button
+                 const currentTheme = localStorage.getItem('theme') || 'dark';
+                 document.documentElement.setAttribute('data-theme', currentTheme);
+            }
+
+
+            // Transition logic
+            setTimeout(() => {
+                if(splashText) splashText.classList.remove('active');
+                if(loginFormContainer) loginFormContainer.classList.add('active');
+            }, 2500); // Adjust delay (e.g., 2.5 seconds)
+        });
+    </script>
+</body>
+</html>
