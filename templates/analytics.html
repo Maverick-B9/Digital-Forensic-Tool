@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Analytics - Digital Forensics Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic_theme.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .timeline-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 2px solid var(--primary-glow-color);
+            padding: 1rem;
+            margin-top: 2rem;
+        }
+
+        .timeline-item {
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.6rem;
+            top: 0.3rem;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-glow-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-glow-color);
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--secondary-glow-color);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .timeline-body {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Forensic Tool Logo"
+            class="header-logo">
+        <nav class="main-nav">
+            <ul>
+                <li><a href="{{ url_for('index') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('view_cases') }}">Case Archives</a></li>
+                <li><a href="{{ url_for('analytics') }}" class="active">Visual Analytics</a></li>
+            </ul>
+        </nav>
+        <div class="header-user-info">
+            <span>UNIT: {{ session['username'] }}</span>
+            <a href="{{ url_for('logout') }}">LOGOUT</a>
+        </div>
+    </header>
+
+    <main>
+        <h1
+            style="font-family: 'Orbitron'; color: var(--primary-glow-color); text-shadow: 0 0 10px var(--primary-glow-color); margin-bottom: 2rem;">
+            FORENSIC DATA VISUALIZATION</h1>
+
+        <!-- Top Charts -->
+        <div class="analytics-grid">
+            <div class="content-card">
+                <h2>ACTIVITY HEATMAP (24h)</h2>
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h2>CASE DENSITY</h2>
+                <div class="chart-container">
+                    <canvas id="caseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Swim-lane -->
+        <div class="content-card">
+            <h2>EVENT TIMELINE (Last 10)</h2>
+            <div class="timeline-container">
+                {% if timeline %}
+                {% for event in timeline %}
+                <div class="timeline-item">
+                    <div class="timeline-date">{{ event.date }} | CASE: {{ event.case }}</div>
+                    <div class="timeline-body">{{ event.content }}</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p>No timeline data available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>ANALYTICS MODULE // VISUALIZATION ACTIVE</p>
+        <p>&copy; {{ current_year }} Digital Forensic Tool</p>
+    </footer>
+
+    <script>
+        // Data from Flask
+        const activityData = {{ activity_data | tojson }};
+        const caseLabels = {{ case_labels | tojson }};
+        const caseCounts = {{ case_counts | tojson }};
+
+        // Chart.js Defaults for Neon Theme
+        Chart.defaults.color = '#e0e0e0';
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+        Chart.defaults.borderColor = 'rgba(0, 255, 255, 0.1)';
+
+        // 1. Activity Chart (Bar)
+        const ctxActivity = document.getElementById('activityChart').getContext('2d');
+        new Chart(ctxActivity, {
+            type: 'bar',
+            data: {
+                labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+                datasets: [{
+                    label: 'Logs/Events',
+                    data: activityData,
+                    backgroundColor: 'rgba(0, 255, 255, 0.5)',
+                    borderColor: '#00ffff',
+                    borderWidth: 1,
+                    hoverBackgroundColor: '#00ffff',
+                    hoverBoxShadow: '0 0 10px #00ffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 2. Case Density (Doughnut)
+        const ctxCase = document.getElementById('caseChart').getContext('2d');
+        new Chart(ctxCase, {
+            type: 'doughnut',
+            data: {
+                labels: caseLabels,
+                datasets: [{
+                    data: caseCounts,
+                    backgroundColor: [
+                        'rgba(0, 255, 255, 0.7)',
+                        'rgba(148, 0, 211, 0.7)', // Purple
+                        'rgba(255, 0, 255, 0.7)', // Magenta
+                        'rgba(0, 255, 127, 0.7)', // Spring Green
+                        'rgba(255, 215, 0, 0.7)'  // Gold
+                    ],
+                    borderColor: '#050510', // Background color for gap
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

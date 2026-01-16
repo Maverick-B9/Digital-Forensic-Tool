@@ -2,31 +2,39 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap');
 
 :root {
-    --primary-glow-color: #00ffff; /* Cyan / Aqua */
-    --secondary-glow-color: #9400d3; /* Dark Violet */
-    --background-color: #0a0a1e; /* Very dark blue/purple */
-    --card-background-color: rgba(15, 15, 35, 0.85); /* Consistent card background */
+    --primary-glow-color: #00ffff;
+    /* Cyan / Aqua */
+    --secondary-glow-color: #d800ff;
+    /* Electric Purple */
+    --background-color: #050510;
+    /* Ultra dark navy/black */
+    --card-background-color: rgba(10, 15, 30, 0.7);
+    /* Deep glass */
     --text-color: #e0e0e0;
     --heading-color: var(--primary-glow-color);
     --link-color: var(--primary-glow-color);
-    --input-background: rgba(255, 255, 255, 0.05);
+    --input-background: rgba(0, 0, 0, 0.4);
     --input-border: rgba(0, 255, 255, 0.3);
     --input-focus-border: var(--primary-glow-color);
-    --button-bg-color: var(--primary-glow-color);
-    --button-text-color: var(--background-color);
-    --button-hover-bg: #00e0e0;
-    --button-hover-shadow: 0 0 15px var(--primary-glow-color);
+
+    /* Button Variables (Global 'Black' Style) */
+    --button-bg-color: #000;
+    --button-text-color: var(--primary-glow-color);
+    --button-border: 2px solid var(--primary-glow-color);
+    --button-hover-bg: #050510;
+    --button-hover-shadow: 0 0 20px var(--primary-glow-color), inset 0 0 10px rgba(0, 255, 255, 0.2);
+
     --section-border: rgba(0, 255, 255, 0.2);
-    --code-bg-color: rgba(0, 0, 0, 0.3);
-    --code-text-color: #f0f0f0;
-    --alert-danger-bg: rgba(220, 53, 69, 0.2);
-    --alert-danger-border: rgba(220, 53, 69, 0.5);
-    --alert-success-bg: rgba(25, 135, 84, 0.2);
-    --alert-success-border: rgba(25, 135, 84, 0.5);
-    --alert-warning-bg: rgba(255, 193, 7, 0.2);
-    --alert-warning-border: rgba(255, 193, 7, 0.5);
-    --alert-info-bg: rgba(13, 202, 240, 0.2);
-    --alert-info-border: rgba(13, 202, 240, 0.5);
+    --code-bg-color: rgba(0, 0, 0, 0.8);
+    --code-text-color: #00ffaa;
+    --alert-danger-bg: rgba(220, 53, 69, 0.1);
+    --alert-danger-border: #dc3545;
+    --alert-success-bg: rgba(25, 135, 84, 0.1);
+    --alert-success-border: #198754;
+    --alert-warning-bg: rgba(255, 193, 7, 0.1);
+    --alert-warning-border: #ffc107;
+    --alert-info-bg: rgba(13, 202, 240, 0.1);
+    --alert-info-border: #0dcaf0;
 }
 
 /* --- Global Styles & Body --- */
@@ -37,37 +45,63 @@ body {
     margin: 0;
     padding: 0;
     line-height: 1.6;
-    background-image:
-        linear-gradient(rgba(10, 10, 30, 0.95), rgba(10, 10, 30, 0.95)),
-        radial-gradient(ellipse at center, rgba(148, 0, 211, 0.05) 0%, rgba(10, 10, 30, 0) 70%);
+    /* Richer Background: Mesh gradient + Grid */
+    background:
+        radial-gradient(circle at 15% 50%, rgba(148, 0, 211, 0.08), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(0, 255, 255, 0.08), transparent 25%),
+        linear-gradient(rgba(5, 5, 16, 0.95), rgba(5, 5, 16, 0.95)),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300ffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
     background-attachment: fixed;
     min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 255, 255, 0.2);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-glow-color);
+    box-shadow: 0 0 10px var(--primary-glow-color);
 }
 
 /* --- Login/Register Specific Centering --- */
-.auth-container { /* Use this for login/register body */
+.auth-container {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
     padding: 1rem;
-    overflow: hidden; /* Hide scrollbars during transition */
-    position: relative; /* Needed for absolute positioning of children */
+    overflow: hidden;
+    position: relative;
     width: 100%;
 }
 
-/* --- Main Header (for index.html, cases.html) --- */
+/* --- Main Header --- */
 header.main-header {
-    background-color: rgba(10, 10, 30, 0.7);
-    backdrop-filter: blur(8px);
+    background: rgba(5, 5, 16, 0.9);
+    backdrop-filter: blur(12px);
     padding: 1rem 5%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    z-index: 100;
-    border-bottom: 1px solid var(--section-border);
+    z-index: 10000;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.15);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
 }
 
 .header-logo {
@@ -75,12 +109,20 @@ header.main-header {
     max-height: 50px;
     width: auto;
     display: block;
-    animation: fadeIn 1.5s ease-in-out; /* Fade-in for header logo */
+    animation: fadeIn 1.5s ease-in-out;
+    filter: drop-shadow(0 0 5px rgba(0, 255, 255, 0.5));
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 nav.main-nav ul {
@@ -95,10 +137,13 @@ nav.main-nav a {
     color: var(--text-color);
     text-decoration: none;
     font-weight: 400;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
+    transition: all 0.3s ease;
     padding: 0.5rem 0;
     position: relative;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
 }
+
 nav.main-nav a::after {
     content: '';
     position: absolute;
@@ -108,14 +153,18 @@ nav.main-nav a::after {
     left: 0;
     background-color: var(--primary-glow-color);
     transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--primary-glow-color);
 }
-nav.main-nav a:hover, nav.main-nav a:focus {
+
+nav.main-nav a:hover,
+nav.main-nav a:focus {
     color: var(--primary-glow-color);
-    text-shadow: 0 0 3px var(--primary-glow-color);
+    text-shadow: 0 0 8px var(--primary-glow-color);
     outline: none;
 }
+
 nav.main-nav a:hover::after {
-     width: 100%;
+    width: 100%;
 }
 
 .header-user-info {
@@ -123,58 +172,112 @@ nav.main-nav a:hover::after {
     align-items: center;
     gap: 1rem;
 }
+
 .header-user-info span {
     opacity: 0.8;
-}
-.header-user-info a,
-#theme-toggle {
-    color: var(--text-color);
-    background-color: var(--input-background);
-    border: 1px solid var(--input-border);
-    padding: 0.4rem 0.8rem;
-    border-radius: 4px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
-}
-.header-user-info a:hover,
-#theme-toggle:hover {
-    background-color: rgba(0, 255, 255, 0.1);
-    color: var(--primary-glow-color);
-    box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+    font-size: 0.85rem;
+    font-family: 'Orbitron', monospace;
+    color: var(--secondary-glow-color);
 }
 
-/* --- Main Content Area (for index.html, cases.html) --- */
+/* Header buttons share the global logic now but can be slightly smaller */
+.header-user-info a,
+#theme-toggle {
+    color: var(--primary-glow-color);
+    background: #000;
+    border: 1px solid var(--primary-glow-color);
+    padding: 0.4rem 0.8rem;
+    border-radius: 2px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.header-user-info a:hover,
+#theme-toggle:hover {
+    background-color: #111;
+    color: #fff;
+    box-shadow: 0 0 15px var(--primary-glow-color);
+    border-color: #fff;
+}
+
+/* --- Main Content Area --- */
 main {
     padding: 2rem 5%;
     max-width: 1200px;
-    margin: 1rem auto; /* Reduced top margin */
+    margin: 1rem auto;
 }
 
-/* Section Styling */
-main section {
-    background-color: var(--card-background-color);
-    border: 1px solid var(--section-border);
-    border-radius: 8px;
-    padding: 2rem;
+/* Section Styling - RICH UPGRADE */
+main section,
+.content-card {
+    background: var(--card-background-color);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    border-radius: 4px;
+    /* More angular tech feel */
+    padding: 2.5rem;
     margin-bottom: 2.5rem;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(3px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-main section h2, .content-card h2 { /* Target h2 in sections and generic cards */
+/* Hover effect for cards */
+main section:hover,
+.content-card:hover {
+    box-shadow: 0 0 40px rgba(0, 255, 255, 0.1), inset 0 0 30px rgba(0, 0, 0, 0.6);
+    border-color: rgba(0, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Corner Accents (Futuristic touches) */
+main section::after,
+.content-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    border-bottom: 2px solid var(--primary-glow-color);
+    border-right: 2px solid var(--primary-glow-color);
+    opacity: 0.5;
+    transition: opacity 0.3s;
+}
+
+main section:hover::after,
+.content-card:hover::after {
+    opacity: 1;
+    box-shadow: 0 0 10px var(--primary-glow-color);
+}
+
+main section h2,
+.content-card h2 {
     font-family: 'Orbitron', sans-serif;
     color: var(--heading-color);
     margin-top: 0;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid var(--section-border);
-    padding-bottom: 0.5rem;
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+    display: inline-block;
+    padding-right: 2rem;
+    background: linear-gradient(90deg, var(--primary-glow-color), #ffffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
-/* --- Login/Register Splash & Card Specific --- */
+
+/* --- Auth / Login / Register --- */
 .splash {
     position: absolute;
     text-align: center;
@@ -183,95 +286,79 @@ main section h2, .content-card h2 { /* Target h2 in sections and generic cards *
     transition: opacity 1s ease-out, transform 1s ease-out;
     z-index: 2;
     pointer-events: none;
+    width: 100%;
 }
+
 .splash.active {
     opacity: 1;
     transform: scale(1);
     pointer-events: auto;
 }
+
 .splash h1 {
     font-family: 'Orbitron', sans-serif;
-    font-size: 2.5rem;
-    color: var(--primary-glow-color);
-    text-shadow: 0 0 8px var(--primary-glow-color), 0 0 15px var(--secondary-glow-color);
+    font-size: 3rem;
+    color: #fff;
+    text-shadow: 0 0 10px var(--primary-glow-color), 0 0 20px var(--primary-glow-color), 0 0 40px var(--primary-glow-color);
     margin-bottom: 0.5rem;
-    font-weight: 600;
+    font-weight: 700;
 }
+
 .splash p {
     font-size: 1.2rem;
     color: var(--text-color);
-    opacity: 0.8;
+    opacity: 0.9;
+    letter-spacing: 1px;
 }
 
-.auth-form-wrapper { /* Renamed from login-form-wrapper */
+.auth-form-wrapper {
     position: absolute;
     opacity: 0;
     transform: scale(1.1);
     transition: opacity 1s ease-in 0.5s, transform 1s ease-in 0.5s;
     z-index: 1;
     pointer-events: none;
-    width: 90%; /* Ensure it doesn't overflow */
-    max-width: 420px; /* Max width for auth cards */
+    width: 90%;
+    max-width: 450px;
 }
+
 .auth-form-wrapper.active {
     opacity: 1;
     transform: scale(1);
     pointer-events: auto;
 }
 
-.auth-card { /* Renamed from login-card */
-    background-color: var(--card-background-color);
-    padding: 2.5rem 3rem;
-    border-radius: 8px;
-    border: 1px solid var(--input-border);
-    box-shadow: 0 0 25px rgba(0, 255, 255, 0.1), 0 0 40px rgba(148, 0, 211, 0.05);
+.auth-card {
+    background-color: rgba(10, 15, 30, 0.95);
+    padding: 3rem;
+    border-radius: 4px;
+    border: 1px solid var(--primary-glow-color);
+    box-shadow: 0 0 50px rgba(0, 255, 255, 0.15);
     width: 100%;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(10px);
     text-align: center;
 }
-.auth-card h2 {
-    font-family: 'Orbitron', sans-serif;
-    color: var(--primary-glow-color);
-    margin-bottom: 1.5rem;
-    font-weight: 500;
-    letter-spacing: 1px;
-}
-.auth-logo { /* Renamed from login-logo */
+
+.auth-logo {
     max-width: 150px;
     height: auto;
     display: block;
     margin: 0 auto 1.5rem auto;
     border-radius: 50%;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+    border: 2px solid rgba(0, 255, 255, 0.1);
 }
 
-/* --- Generic Content Card (for cases.html) --- */
-.content-card {
-     background-color: var(--card-background-color);
-     border: 1px solid var(--section-border);
-     border-radius: 8px;
-     padding: 2rem;
-     margin-bottom: 2.5rem;
-     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-     backdrop-filter: blur(3px);
-}
-
-
-/* --- Form Elements (Common) --- */
+/* --- Form Elements (Rich Inputs) --- */
 label {
     display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: rgba(224, 224, 224, 0.9);
-    font-size: 0.95rem;
-}
-.input-group { /* Specific grouping for auth forms */
-    margin-bottom: 1.5rem;
-    text-align: left;
-}
-.input-group label {
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    margin-bottom: 0.7rem;
+    font-weight: 500;
+    color: var(--primary-glow-color);
     font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
 }
 
 input[type="text"],
@@ -281,216 +368,613 @@ input[type="file"],
 select,
 textarea {
     width: 100%;
-    padding: 0.8rem 1rem; /* Slightly increased padding */
-    margin-bottom: 1rem;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
     background-color: var(--input-background);
     border: 1px solid var(--input-border);
-    border-radius: 4px;
-    color: var(--text-color);
+    border-radius: 2px;
+    color: #fff;
     font-size: 1rem;
-    font-family: 'Poppins', sans-serif; /* Ensure consistent font */
+    font-family: 'Poppins', sans-serif;
     box-sizing: border-box;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
 }
-input[type="file"] { padding: 0.6rem; } /* Adjust file input padding */
+
+input[type="file"] {
+    padding: 0.8rem;
+    background: rgba(0, 0, 0, 0.5);
+}
 
 input:focus,
 select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--input-focus-border);
-    box-shadow: 0 0 8px rgba(0, 255, 255, 0.3);
+    background-color: rgba(0, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 0, 0, 0.5);
+    transform: scale(1.005);
 }
-textarea { min-height: 100px; resize: vertical; }
 
-button[type="submit"],
-.btn-action { /* Generic button class */
-    padding: 0.8rem 1.5rem;
-    background-color: var(--button-bg-color);
-    color: var(--button-text-color);
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: 'Poppins', sans-serif;
-    cursor: pointer;
-    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    display: inline-block;
-    margin-top: 0.5rem;
-    text-align: center;
+textarea {
+    min-height: 120px;
+    resize: vertical;
 }
+
+/* === GLOBAL BUTTON STYLES (MATCHING 'BTN-BLACK') === */
+button[type="submit"],
+.btn-action {
+    padding: 1rem 2rem;
+    background-color: var(--button-bg-color);
+    /* Black */
+    color: var(--button-text-color);
+    /* Neon Cyan */
+    border: var(--button-border);
+    /* 2px Solid Neon */
+    border-radius: 2px;
+    /* Angular */
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    display: inline-block;
+    margin-top: 1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+/* Futuristic Scan Animation on Hover */
+button[type="submit"]::before,
+.btn-action::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(0, 255, 255, 0.6), transparent);
+    transition: all 0.5s;
+}
+
+button[type="submit"]:hover::before,
+.btn-action:hover::before {
+    left: 100%;
+}
+
 button[type="submit"]:hover,
 .btn-action:hover {
-    background-color: var(--button-hover-bg);
+    background-color: #0a0f18;
+    color: #fff;
     box-shadow: var(--button-hover-shadow);
-    outline: none;
-}
-button[type="submit"]:active,
-.btn-action:active {
-     transform: translateY(1px);
+    border-color: #fff;
+    text-shadow: 0 0 8px var(--primary-glow-color);
+    transform: translateY(-2px);
 }
 
-/* Link styling within cards/sections */
-.auth-card a, main section a, .content-card a {
+button[type="submit"]:active,
+.btn-action:active {
+    transform: scale(0.98);
+    box-shadow: 0 0 5px var(--primary-glow-color);
+}
+
+/* Deprecated/Redundant .btn-black (Since default is now black) 
+   Keeping specifically if we need overrides, but default covers it.
+*/
+.btn-black {
+    /* Identical to default now, just ensuring reset */
+    background-color: #000 !important;
+}
+
+
+/* Link styling */
+.auth-card a,
+main section a,
+.content-card a {
     color: var(--link-color);
     text-decoration: none;
     font-weight: 600;
-    transition: text-shadow 0.3s ease;
-}
-.auth-card a:hover, main section a:hover, .content-card a:hover {
-    text-decoration: underline;
-    text-shadow: 0 0 5px var(--primary-glow-color);
-}
-.auth-link-container { /* For register/login links at bottom of auth cards */
-    margin-top: 1.5rem;
-    font-size: 0.9rem;
-    color: rgba(224, 224, 224, 0.7);
+    transition: all 0.3s ease;
 }
 
-/* Result Display Areas (index.html) */
+.auth-card a:hover,
+main section a:hover,
+.content-card a:hover {
+    text-shadow: 0 0 10px var(--primary-glow-color);
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+
+/* Result Display Areas */
 #preserve-result,
 #analyze-result {
-    margin-top: 1.5rem;
-    background-color: var(--code-bg-color);
-    padding: 1rem;
+    margin-top: 2rem;
+    background-color: rgba(0, 0, 0, 0.9);
+    padding: 1.5rem;
     border-radius: 4px;
-    border: 1px solid var(--input-border);
+    border: 1px solid rgba(0, 255, 255, 0.4);
     white-space: pre-wrap;
     word-wrap: break-word;
-    font-family: monospace;
-    font-size: 0.9rem;
-    color: var(--code-text-color);
-    min-height: 3em;
-    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    color: #0f0;
+    min-height: 4em;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 1);
+    position: relative;
+}
+
+/* Blinking Cursor for Terminal look */
+#preserve-result::after,
+#analyze-result::after {
+    content: '_';
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
 }
 
 /* Search & Case Results Styling */
-.results-container h3, .results-container h4 { /* Target search and case view */
-    color: var(--primary-glow-color);
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
+.results-container h3,
+.results-container h4 {
+    color: var(--secondary-glow-color);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
     font-family: 'Orbitron', sans-serif;
     font-weight: 500;
+    text-shadow: 0 0 8px var(--secondary-glow-color);
 }
+
 .results-container ul {
     list-style: none;
     padding-left: 0;
 }
+
 .results-container li {
-    background-color: rgba(0, 0, 0, 0.2);
-    padding: 0.7rem 1rem;
-    margin-bottom: 0.5rem;
-    border-radius: 3px;
-    border-left: 3px solid var(--primary-glow-color);
-    font-size: 0.95rem;
-    white-space: pre-wrap; /* Preserve note formatting */
-    word-wrap: break-word;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+    border-radius: 2px;
+    border-left: 4px solid var(--primary-glow-color);
+    font-size: 1rem;
+    white-space: pre-wrap;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s;
+    position: relative;
+    overflow: hidden;
 }
 
-/* Flash Messages Styling */
-.flash-messages-container {
-     padding: 0 5%;
-     max-width: 1200px;
-     margin: 1rem auto -1rem auto;
-     position: relative; /* Allow positioning relative to this */
-     z-index: 110; /* Ensure flash messages are above header */
+.results-container li:hover {
+    background: linear-gradient(90deg, rgba(0, 255, 255, 0.15), transparent);
+    transform: translateX(10px);
+    box-shadow: -5px 0 20px rgba(0, 255, 255, 0.2);
+    border-left-color: #fff;
 }
+
+
+/* Flash Messages */
 .alert {
-    padding: 0.8rem 1.2rem; /* More padding */
-    margin-bottom: 1rem;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
     border: 1px solid transparent;
     border-radius: 4px;
-    font-size: 0.95rem; /* Slightly larger */
-    position: relative;
-    color: var(--text-color); /* Default color */
-    background-color: var(--card-background-color); /* Use card background */
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    font-size: 1rem;
+    background-color: rgba(10, 10, 20, 0.95);
+    backdrop-filter: blur(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-weight: 500;
+    font-family: 'Orbitron', sans-serif;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.alert-danger { border-left: 5px solid var(--alert-danger-border); }
-.alert-success { border-left: 5px solid var(--alert-success-border); }
-.alert-warning { border-left: 5px solid var(--alert-warning-border); }
-.alert-info { border-left: 5px solid var(--alert-info-border); }
+
+.alert-danger {
+    border-left: 5px solid var(--alert-danger-border);
+    box-shadow: 0 0 15px var(--alert-danger-bg);
+}
+
+.alert-success {
+    border-left: 5px solid var(--alert-success-border);
+    box-shadow: 0 0 15px var(--alert-success-bg);
+}
+
+.alert-warning {
+    border-left: 5px solid var(--alert-warning-border);
+    box-shadow: 0 0 15px var(--alert-warning-bg);
+}
+
+.alert-info {
+    border-left: 5px solid var(--alert-info-border);
+    box-shadow: 0 0 15px var(--alert-info-bg);
+}
+
 .close-alert {
-    float: right;
     background: none;
     border: none;
-    color: inherit;
+    color: #fff;
     opacity: 0.7;
     cursor: pointer;
-    font-size: 1.4rem; /* Larger close button */
-    line-height: 1;
-    padding: 0 0 0 1rem; /* Space it from text */
+    font-size: 1.5rem;
 }
-.close-alert:hover { opacity: 1; }
+
+.close-alert:hover {
+    opacity: 1;
+    text-shadow: 0 0 5px #fff;
+}
 
 /* Footer */
 footer {
     text-align: center;
-    padding: 1.5rem 5%;
-    margin-top: 3rem;
+    padding: 2rem 5%;
+    margin-top: 4rem;
     font-size: 0.85rem;
-    color: rgba(224, 224, 224, 0.5);
-    border-top: 1px solid var(--section-border);
+    color: rgba(100, 200, 255, 0.5);
+    border-top: 1px solid rgba(0, 255, 255, 0.1);
+    font-family: 'Orbitron', monospace;
 }
 
 /* Utility */
+.hidden {
+    display: none !important;
+}
+
 .visually-hidden {
-  position: absolute; width: 1px; height: 1px; margin: -1px;
-  padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
 }
 
-/* Responsiveness */
-@media (max-width: 992px) {
-    header.main-header {
-        flex-direction: column; align-items: flex-start; padding: 1rem 3%;
+
+/* --- Layout Improvements --- */
+.action-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    /* Stack vertically to prevent shifting */
+    gap: 2rem;
+    position: relative;
+    z-index: 1000;
+    /* Ensure dropdowns float above subsequent sections */
+}
+
+@media (min-width: 900px) {
+    /* Optional: Side-by-side on very large screens if desired, but user preferred 1fr flow */
+    /* .action-grid { grid-template-columns: 1fr 1fr; } */
+}
+
+/* --- Upload Overlay Animation --- */
+#upload-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 5, 16, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#upload-overlay.active {
+    display: flex;
+}
+
+.scanner-container {
+    position: relative;
+    width: 120px;
+    height: 120px;
+}
+
+.scanner-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 2px solid transparent;
+    border-top-color: var(--primary-glow-color);
+    border-right-color: var(--primary-glow-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 15px var(--primary-glow-color);
+}
+
+.scanner-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 60%;
+    background: var(--secondary-glow-color);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: pulse 1s ease-in-out infinite alternate;
+    box-shadow: 0 0 20px var(--secondary-glow-color);
+}
+
+.loading-text {
+    margin-top: 2rem;
+    font-family: 'Orbitron', monospace;
+    color: var(--primary-glow-color);
+    font-size: 1.5rem;
+    letter-spacing: 0.2rem;
+    text-shadow: 0 0 10px var(--primary-glow-color);
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
     }
-    header.main-header .header-logo { margin-bottom: 0.5rem; }
-    nav.main-nav ul { flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.5rem; }
-    .header-user-info { margin-top: 0.5rem; align-self: flex-end; }
-    main { padding: 1.5rem 3%; margin: 1rem auto; }
-    main section, .content-card { padding: 1.5rem; margin-bottom: 2rem; }
-    .flash-messages-container { padding: 0 3%; }
 
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
-@media (max-width: 576px) {
-    .splash h1 { font-size: 2rem; }
-    .splash p { font-size: 1rem; }
-    .auth-card { padding: 1.5rem; }
-    .auth-card h2 { font-size: 1.5rem; margin-bottom: 1rem; }
-    header.main-header .header-logo { height: 40px; max-height: 40px; }
-    .header-user-info { width: 100%; justify-content: space-between; }
-    main section h2, .content-card h2 { font-size: 1.5rem; }
-    label, input, select, textarea, button, .btn-action { font-size: 0.9rem; }
-    button[type="submit"], .btn-action { padding: 0.7rem 1.2rem; }
-    .flash-messages-container { margin: 0.5rem auto -0.5rem auto; }
-    .alert { padding: 0.7rem 1rem; }
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.9);
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 0.8;
+    }
 }
 
-/* Theme Toggle */
+/* --- Search Options & Checkboxes --- */
+.search-options {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.9rem;
+}
+
+input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    border-radius: 2px;
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+}
+
+input[type="checkbox"]:checked {
+    background-color: var(--primary-glow-color);
+    box-shadow: 0 0 10px var(--primary-glow-color);
+    border-color: var(--primary-glow-color);
+}
+
+input[type="checkbox"]:checked::after {
+    content: '✔';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #000;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* --- Analytics Specific --- */
+nav.main-nav a.active {
+    color: var(--primary-glow-color);
+    text-shadow: 0 0 10px var(--primary-glow-color);
+}
+
+nav.main-nav a.active::after {
+    width: 100%;
+}
+
+.custom-select-wrapper {
+    position: relative;
+    user-select: none;
+    width: 100%;
+    margin-bottom: 2rem;
+    z-index: 100;
+    /* Increased to prevent overlapping */
+}
+
+.custom-select {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.custom-select__trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.2rem;
+    /* Matches input padding */
+    font-size: 1rem;
+    font-weight: 400;
+    color: #fff;
+    background-color: var(--input-background);
+    border: 1px solid var(--input-border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.custom-select__trigger:hover {
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+    border-color: var(--primary-glow-color);
+    background-color: rgba(0, 255, 255, 0.05);
+}
+
+.custom-select.open .custom-select__trigger {
+    border-color: var(--primary-glow-color);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background-color: rgba(0, 255, 255, 0.1);
+}
+
+.arrow {
+    position: relative;
+    height: 10px;
+    width: 10px;
+    margin-left: 10px;
+}
+
+.arrow::before,
+.arrow::after {
+    content: "";
+    position: absolute;
+    bottom: 0px;
+    width: 0.15rem;
+    height: 100%;
+    transition: all 0.3s;
+    background-color: var(--primary-glow-color);
+    box-shadow: 0 0 5px var(--primary-glow-color);
+}
+
+.arrow::before {
+    left: -3px;
+    transform: rotate(45deg);
+}
+
+.arrow::after {
+    left: 3px;
+    transform: rotate(-45deg);
+}
+
+.custom-select.open .arrow::before {
+    left: -3px;
+    transform: rotate(-45deg);
+}
+
+.custom-select.open .arrow::after {
+    left: 3px;
+    transform: rotate(45deg);
+}
+
+.custom-options {
+    position: relative;
+    /* Changed from absolute to relative for inline expansion */
+    display: block;
+    top: auto;
+    left: auto;
+    right: auto;
+    border: 0;
+    /* Hidden by default */
+    background-color: #050510;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    visibility: hidden;
+    max-height: 0;
+    overflow-y: hidden;
+    /* Hide scroll when closed */
+    z-index: 50;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    box-shadow: none;
+}
+
+.custom-select.open .custom-options {
+    opacity: 1;
+    visibility: visible;
+    max-height: 300px;
+    /* Expand */
+    overflow-y: auto;
+    /* Scroll if needed */
+    border: 1px solid var(--primary-glow-color);
+    border-top: 0;
+    margin-top: 0;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    transform: none;
+    /* Remove translation */
+}
+
+.custom-option {
+    position: relative;
+    display: block;
+    padding: 1rem 1.2rem;
+    font-size: 1rem;
+    font-weight: 400;
+    color: #ccc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.custom-option:last-of-type {
+    border-bottom: 0;
+}
+
+.custom-option:hover,
+.custom-option.selected {
+    background-color: rgba(0, 255, 255, 0.1);
+    color: var(--primary-glow-color);
+    padding-left: 2rem;
+    /* Slide */
+    text-shadow: 0 0 8px var(--primary-glow-color);
+    border-left: 3px solid var(--primary-glow-color);
+}
+
+/* Theme Toggle Overrides */
 [data-theme="light"] {
-    --primary-glow-color: #0d6efd; /* Bootstrap primary blue */
-    --secondary-glow-color: #6f42c1; /* Bootstrap purple */
-    --background-color: #f8f9fa; /* Light grey */
+    --background-color: #f0f2f5;
     --card-background-color: rgba(255, 255, 255, 0.95);
-    --text-color: #212529; /* Dark text */
-    --heading-color: #0d6efd;
-    --link-color: #0d6efd;
-    --input-background: rgba(0, 0, 0, 0.03);
+    --text-color: #212529;
+    --primary-glow-color: #0d6efd;
+    --secondary-glow-color: #6610f2;
+    --input-background: #ffffff;
     --input-border: #ced4da;
-    --input-focus-border: #86b7fe; /* Light blue focus */
-    --button-bg-color: var(--primary-glow-color);
-    --button-text-color: #ffffff;
-    --button-hover-bg: #0b5ed7;
-    --button-hover-shadow: 0 0 8px rgba(13, 110, 253, 0.4);
-    --section-border: #dee2e6;
+    --button-bg-color: #0d6efd;
+    --button-text-color: #fff;
+    --button-border: 1px solid #0d6efd;
     --code-bg-color: #e9ecef;
     --code-text-color: #333;
-    /* Adjust alert colors for light theme if needed */
 }
+
 [data-theme="light"] body {
-     background-image: none; /* Simpler background for light theme */
+    background: #f0f2f5;
+    background-image: none;
 }
-/* Add more specific light theme overrides if necessary */
+
+[data-theme="light"] .auth-card,
+[data-theme="light"] section,
+[data-theme="light"] .content-card {
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    border-color: #e0e0e0;
+}
+
+[data-theme="light"] .custom-options {
+    background-color: #fff;
+}
+
+[data-theme="light"] button[type="submit"],
+[data-theme="light"] .btn-action {
+    background-color: #0d6efd;
+    color: #fff;
+    box-shadow: none;
+}

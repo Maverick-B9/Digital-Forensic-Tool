@@ -1,60 +1,70 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"> <head>
+<html lang="en" data-theme="dark">
+
+<head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Cases - Digital Forensics Tool</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/futuristic_theme.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
 </head>
+
 <body>
     <header class="main-header">
-        <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Digital Forensics Tool Logo" class="header-logo">
+        <img src="{{ url_for('static', filename='css/images/ft_logo.jpg') }}" alt="Digital Forensics Tool Logo"
+            class="header-logo">
         <div class="header-user-info">
             {% if session.loggedin %}
-                <span>User: {{ session.username }}</span>
-                <a href="{{ url_for('index') }}" class="btn-action">Dashboard</a> <a href="{{ url_for('logout') }}" class="btn-action">Logout</a>
+            <span>User: {{ session.username }}</span>
+            <a href="{{ url_for('index') }}" class="btn-action">Dashboard</a> <a href="{{ url_for('logout') }}"
+                class="btn-action">Logout</a>
             {% else %}
-                 <a href="{{ url_for('login') }}" class="btn-action">Login</a>
+            <a href="{{ url_for('login') }}" class="btn-action">Login</a>
             {% endif %}
-             <button id="theme-toggle" title="Toggle light/dark mode">Dark Mode</button>
+            <button id="theme-toggle" title="Toggle light/dark mode">Dark Mode</button>
         </div>
     </header>
 
-     <div class="flash-messages-container">
-    {% with messages = get_flashed_messages(with_categories=true) %}
+    <div class="flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category if category in ['danger', 'warning', 'success', 'info'] else 'info' }}" role="alert">
-                    {{ message }}
-                    <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';" aria-label="Close">&times;</button>
-                </div>
-            {% endfor %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category if category in ['danger', 'warning', 'success', 'info'] else 'info' }}"
+            role="alert">
+            {{ message }}
+            <button type="button" class="close-alert" onclick="this.parentElement.style.display='none';"
+                aria-label="Close">&times;</button>
+        </div>
+        {% endfor %}
         {% endif %}
-    {% endwith %}
+        {% endwith %}
     </div>
     <main>
-        <section class="content-card"> <h2>:: Case Log Archive</h2>
+        <section class="content-card">
+            <h2>:: Case Log Archive</h2>
 
             {% if case_data %}
-                <div class="results-container"> {% for case_id, notes_list in case_data.items() %}
-                        <h4>Case {{ case_id }}</h4>
-                        <ul>
-                            {% for note in notes_list %}
-                                <li>{{ note }}</li>
-                            {% else %}
-                                <li><i>No notes found for this case.</i></li>
-                            {% endfor %}
-                        </ul>
-                        <hr style="border-color: var(--section-border); margin: 1.5rem 0;">
+            <div class="results-container"> {% for case_id, notes_list in case_data.items() %}
+                <h4>Case {{ case_id }}</h4>
+                <ul>
+                    {% for note in notes_list %}
+                    <li>{{ note }}</li>
+                    {% else %}
+                    <li><i>No notes found for this case.</i></li>
                     {% endfor %}
-                </div>
+                </ul>
+                <hr style="border-color: var(--section-border); margin: 1.5rem 0;">
+                {% endfor %}
+            </div>
             {% else %}
-                <p><i>No case notes have been logged yet.</i></p>
+            <p><i>No case notes have been logged yet.</i></p>
             {% endif %}
 
             <div style="margin-top: 2rem;">
-                 <a href="{{ url_for('index') }}" class="btn-action">Return to Dashboard</a>
+                <a href="{{ url_for('index') }}" class="btn-action btn-black">Return to Dashboard</a>
             </div>
 
         </section>
@@ -64,25 +74,26 @@
         <p>&copy; {{ current_year }} Digital Forensics Terminal // Access Restricted</p>
     </footer>
 
-     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
             const themeToggle = document.getElementById('theme-toggle');
             const currentTheme = localStorage.getItem('theme') || 'dark';
             document.documentElement.setAttribute('data-theme', currentTheme);
             if (themeToggle) {
                 themeToggle.innerText = currentTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
-                 themeToggle.addEventListener('click', function() {
-                     const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-                     document.documentElement.setAttribute('data-theme', newTheme);
-                     localStorage.setItem('theme', newTheme);
-                     themeToggle.innerText = newTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
-                 });
+                themeToggle.addEventListener('click', function () {
+                    const newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    themeToggle.innerText = newTheme === 'dark' ? 'Light Mode' : 'Dark Mode';
+                });
             }
             if (!document.documentElement.hasAttribute('data-theme')) {
-                 document.documentElement.setAttribute('data-theme', currentTheme);
+                document.documentElement.setAttribute('data-theme', currentTheme);
             }
         });
     </script>
 
 </body>
+
 </html>

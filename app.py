@@ -3,8 +3,10 @@ import sys
 import datetime
 import hashlib
 import uuid
-import magic                                                           
+import magic
 import re
+import math
+import binascii
 from functools import wraps
 
 from flask import (
@@ -37,7 +39,6 @@ mysql = MySQL(app)
 @app.context_processor
 def inject_now():
     """Injects the current year into all templates."""
-    
     return {'current_year': datetime.datetime.now().year}
 
 
@@ -72,6 +73,17 @@ def get_file_metadata(filepath):
     except Exception as e:
         return {"Error": f"Unable to retrieve metadata: {e}"}
 
+def calculate_entropy(data):
+    """Calculates the Shannon entropy of a byte sequence."""
+    if not data:
+        return 0
+    entropy = 0
+    for x in range(256):
+        p_x = float(data.count(x)) / len(data)
+        if p_x > 0:
+            entropy += - p_x * math.log(p_x, 2)
+    return entropy
+
 def generate_pdf_report(filepath, analysis_results=None):
     """Generates a PDF report with file details and analysis results."""
     metadata = get_file_metadata(filepath)
@@ -103,6 +115,22 @@ def generate_pdf_report(filepath, analysis_results=None):
             if 'Error' in analysis_results:
                  story.append(Paragraph(f"<b>Analysis Error:</b> {analysis_results['Error']}", styles['Normal']))
                  story.append(Spacer(1, 0.1 * inch))
+            
+            # Custom formatting for specific types
+            if 'hex_dump' in analysis_results:
+                story.append(Paragraph("<b>Hex Dump (First 512 Bytes):</b>", styles['h3']))
+                hex_content = analysis_results['hex_dump'].replace('\n', '<br/>')
+                story.append(Paragraph(f"<font face='Courier'>{hex_content}</font>", styles['Normal']))
+                story.append(Spacer(1, 0.1 * inch))
+
+            if 'entropy_score' in analysis_results:
+                score = analysis_results['entropy_score']
+                story.append(Paragraph(f"<b>Shannon Entropy Score:</b> {score:.4f} / 8.0000", styles['Normal']))
+                verdict = "Low (Likely Text/Data)"
+                if score > 7.5: verdict = "Very High (Likely Encrypted or Compressed)"
+                elif score > 5: verdict = "Medium (Mixed Data)"
+                story.append(Paragraph(f"<b>Verdict:</b> {verdict}", styles['Normal']))
+                story.append(Spacer(1, 0.1 * inch))
 
             if 'extracted_strings' in analysis_results:
                  story.append(Paragraph("<b>Extracted Strings (min 4 chars):</b>", styles['h3']))
@@ -119,9 +147,10 @@ def generate_pdf_report(filepath, analysis_results=None):
                  else:
                       story.append(Paragraph("No printable strings found.", styles['Normal']))
                  story.append(Spacer(1, 0.1 * inch))
-
+            
+            # Fallback for other keys
             for key, value in analysis_results.items():
-                 if key not in ['extracted_strings', 'Error']: 
+                 if key not in ['extracted_strings', 'Error', 'hex_dump', 'entropy_score']: 
                      story.append(Paragraph(f"<b>{key}:</b> {str(value)}", styles['Normal']))
                      story.append(Spacer(1, 0.1 * inch))
 
@@ -242,6 +271,8 @@ def index():
         if 'evidence-file' in request.files:
             file = request.files['evidence-file']
             if file.filename == '':
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'error': 'No file selected'}), 400
                 flash('No file selected', 'warning')
             else:
                 file_id = str(uuid.uuid4())
@@ -251,29 +282,86 @@ def index():
                     file.save(file_path)
                     session['current_file_id'] = file_id
                     session['current_filename'] = file.filename
+                    
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return jsonify({
+                            'status': 'success',
+                            'filename': file.filename,
+                            'message': 'File uploaded successfully. Proceed to preserve or analyze.'
+                        })
+
                     flash('File uploaded successfully. Proceed to preserve or analyze.', 'success')
                 except Exception as e:
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return jsonify({'error': f'Error saving file: {e}'}), 500
                     flash(f'Error saving file: {e}', 'danger')
-                return redirect(url_for('index'))
+                
+                if request.headers.get('X-Requested-With') != 'XMLHttpRequest':
+                    return redirect(url_for('index'))
+                return jsonify({'status': 'error', 'message': 'Unknown error'}), 400
 
         elif 'case_id' in request.form and 'notes' in request.form:
             
             case_id = request.form['case_id']
             notes = request.form['notes']
             user_info = f"User: {session.get('username', 'unknown')}" 
+            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
             if case_id not in case_data:
                 case_data[case_id] = []
-            case_data[case_id].append(f"{user_info} ({datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}): {notes}")
+            # Store structured data if possible, or string. Here keeping string for legacy compat, but structured easier for analytics
+            # Format: "User: xxx (YYYY-MM-DD HH:MM): Note content"
+            case_data[case_id].append(f"{user_info} ({timestamp}): {notes}")
             flash(f'Notes added to Case ID: {case_id}', 'info')
             return redirect(url_for('index'))
 
         elif 'search_query' in request.form:
             query = request.form['search_query']
+            use_regex = 'use_regex' in request.form
+            
+            # Simple Time Extraction (e.g., AFTER:2025-01-01)
+            time_filter_after = None
+            if "AFTER:" in query:
+                parts = query.split("AFTER:")
+                query = parts[0].strip()
+                try:
+                    time_filter_after = datetime.datetime.strptime(parts[1].strip(), '%Y-%m-%d')
+                except:
+                    flash("Invalid date format for AFTER filter. Use YYYY-MM-DD.", "warning")
+
             results = {}
             for case, notes_list in case_data.items():
-                matching_notes = [note for note in notes_list if query.lower() in note.lower()]
-                if matching_notes:
-                    results[case] = matching_notes
+                case_matches = []
+                for note in notes_list:
+                    # Time Filter Check
+                    if time_filter_after:
+                        # Extract date from note (User: ... (YYYY-MM-DD HH:MM): ...)
+                        try:
+                            date_str = re.search(r'\((\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\)', note).group(1)
+                            note_date = datetime.datetime.strptime(date_str, '%Y-%m-%d')
+                            if note_date < time_filter_after:
+                                continue
+                        except:
+                            pass # Skip time filter if format doesn't match
+                    
+                    # Content Match
+                    match = False
+                    if use_regex:
+                        try:
+                            if re.search(query, note, re.IGNORECASE):
+                                match = True
+                        except re.error:
+                             flash("Invalid Regex Pattern", "danger")
+                             break
+                    else:
+                        if query.lower() in note.lower():
+                            match = True
+                    
+                    if match:
+                        case_matches.append(note)
+                
+                if case_matches:
+                    results[case] = case_matches
+
             if not results:
                 flash('No matching notes found.', 'info')
             search_results = results
@@ -287,9 +375,9 @@ def index():
 @login_required 
 def preserve_evidence():
     if 'current_file_id' not in session:
-        return jsonify({'error': 'No file selected for preservation.'}), 400 # Bad Request
+        return jsonify({'error': 'No file selected for preservation.'}), 400 
     if 'algorithm' not in request.form:
-        return jsonify({'error': 'No hashing algorithm selected.'}), 400 # Bad Request
+        return jsonify({'error': 'No hashing algorithm selected.'}), 400 
 
     file_id = session['current_file_id']
     algorithm = request.form['algorithm']
@@ -299,12 +387,12 @@ def preserve_evidence():
     if not matching_files:
         session.pop('current_file_id', None) 
         session.pop('current_filename', None)
-        return jsonify({'error': 'Uploaded file not found.'}), 404 # Not Found
+        return jsonify({'error': 'Uploaded file not found.'}), 404 
 
     file_path = os.path.join(data_dir, matching_files[0])
 
     if algorithm not in hashlib.algorithms_available:
-         return jsonify({'error': f'Unsupported hashing algorithm: {algorithm}.'}), 400 # Bad Request
+         return jsonify({'error': f'Unsupported hashing algorithm: {algorithm}.'}), 400 
     hash_function = getattr(hashlib, algorithm)
 
     try:
@@ -318,15 +406,15 @@ def preserve_evidence():
             'message': f"Preservation successful: {algorithm.upper()} hash generated."
         }
         
-        return jsonify(preservation_result), 200 # OK
+        return jsonify(preservation_result), 200 
 
     except FileNotFoundError:
-        session.pop('current_file_id', None) # Clean up session
+        session.pop('current_file_id', None)
         session.pop('current_filename', None)
-        return jsonify({'error': 'File disappeared before hashing.'}), 404 # Not Found
+        return jsonify({'error': 'File disappeared before hashing.'}), 404
     except Exception as e:
-        print(f"Error during hashing: {e}", file=sys.stderr) # Log the error server-side
-        return jsonify({'error': f'An unexpected error occurred during hashing.'}), 500 # Internal Server Error
+        print(f"Error during hashing: {e}", file=sys.stderr) 
+        return jsonify({'error': f'An unexpected error occurred during hashing.'}), 500 
 
 
 @app.route('/analyze', methods=['POST'])
@@ -359,7 +447,7 @@ def analyze_evidence():
             try:
                 extracted_strings = []
                 with open(file_path, 'rb') as f: 
-                     chunk_size = 1024 * 1024 # Read 1MB chunks
+                     chunk_size = 1024 * 1024 
                      min_len = 4
                      current_string = bytearray()
                      while True:
@@ -377,10 +465,37 @@ def analyze_evidence():
                           extracted_strings.append(current_string.decode('ascii', errors='replace'))
 
                 analysis_result['extracted_strings'] = extracted_strings
-            except MemoryError:
-                 analysis_result['Error'] = "File too large to extract all strings in memory."
             except Exception as read_e:
                  analysis_result['Error'] = f"Could not extract strings: {read_e}"
+        
+        elif analysis_type == "hexdump":
+            try:
+                with open(file_path, 'rb') as f:
+                    content = f.read(512) # Read first 512 bytes
+                
+                # Format Hex Dump
+                hex_output = []
+                for i in range(0, len(content), 16):
+                    chunk = content[i:i+16]
+                    hex_str = binascii.hexlify(chunk).decode('ascii')
+                    hex_groups = ' '.join(hex_str[j:j+2] for j in range(0, len(hex_str), 2))
+                    
+                    ascii_str = ''.join(chr(b) if 32 <= b <= 126 else '.' for b in chunk)
+                    
+                    hex_output.append(f"{i:08x}  {hex_groups:<48}  |{ascii_str}|")
+                
+                analysis_result['hex_dump'] = "\n".join(hex_output)
+            except Exception as e:
+                analysis_result['Error'] = f"Hex dump failed: {e}"
+
+        elif analysis_type == "entropy":
+            try:
+                with open(file_path, 'rb') as f:
+                    data = f.read()
+                analysis_result['entropy_score'] = calculate_entropy(data)
+            except Exception as e:
+                analysis_result['Error'] = f"Entropy calculation failed: {e}"
+
         else:
             flash(f'Unsupported analysis type selected: {analysis_type}.', 'danger')
             return redirect(url_for('index'))
@@ -406,10 +521,51 @@ def analyze_evidence():
          session.pop('current_filename', None)
          return redirect(url_for('index'))
     except Exception as e:
-        print(f"An unexpected error occurred during analysis: {e}", file=sys.stderr) # Log error
+        print(f"An unexpected error occurred during analysis: {e}", file=sys.stderr) 
         flash(f'An unexpected error occurred during analysis.', 'danger')
         return redirect(url_for('index'))
 
+@app.route('/analytics')
+@login_required
+def analytics():
+    # 1. Activity Heatmap Data (Hour of Day)
+    activity_by_hour = {i: 0 for i in range(24)}
+    
+    # 2. Case Volume (Notes per Case)
+    case_volume = {}
+    
+    # 3. Timeline Events
+    timeline_events = []
+
+    for case_id, notes in case_data.items():
+        case_volume[case_id] = len(notes)
+        for note in notes:
+            # Parse timestamp if available
+            try:
+                # Format: "User: ... (YYYY-MM-DD HH:MM): Note"
+                match = re.search(r'\((\d{4}-\d{2}-\d{2}) (\d{2}):\d{2}\)', note)
+                if match:
+                    hour = int(match.group(2))
+                    activity_by_hour[hour] += 1
+                    
+                    event_date = match.group(0).strip('()')
+                    content = note.split('): ', 1)[1] if '): ' in note else note
+                    timeline_events.append({
+                        'date': event_date,
+                        'case': case_id,
+                        'content': content[:50] + "..."
+                    })
+            except:
+                pass
+
+    # Sort timeline by date desc
+    timeline_events.sort(key=lambda x: x['date'], reverse=True)
+
+    return render_template('analytics.html', 
+                           activity_data=list(activity_by_hour.values()),
+                           case_labels=list(case_volume.keys()),
+                           case_counts=list(case_volume.values()),
+                           timeline=timeline_events[:10]) # Last 10 events
 
 @app.route('/cases')
 @login_required 
