@@ -1,131 +1,204 @@
-# Forensic-tool
-A tool to collect, preserve and analysis of digital evidence.
-from flask import Flask, render_template, request, redirect, url_for, jsonify, send_file, session
-import os
-import hashlib
-import uuid
+DIGITAL FORENSIC INVESTIGATION TOOL
 
-# Directory to store uploaded files
-data_dir = "evidence_files"
-os.makedirs(data_dir, exist_ok=True)
+A Comprehensive System for the Collection, Preservation, Analysis and Visualisation of Digital Evidence
 
-app = Flask(__name__)
-app.secret_key = 'your_secret_key_here'  # Required for session management
+ABSTRACT
 
-# Home page route (hhh.html)
-@app.route('/')
-def home():
-    return render_template('hhh.html')
+The Digital Forensic Investigation Tool is a comprehensive web-based forensic analysis framework designed to assist investigators in the systematic acquisition, preservation, examination, and reporting of digital evidence obtained from compromised systems. The system integrates cryptographic hashing, Shannon entropy analysis, hex dump inspection, and interactive visual analytics within a unified investigative platform.
 
-# Login page route (login.html)
-@app.route('/login', methods=['GET', 'POST'])
-def login():
-    if request.method == 'POST':
-        investigator_id = request.form.get('investigator-id')
-        password = request.form.get('password')
+Backed by a MySQL database, the tool ensures structured evidence management, traceability, and reproducibility of forensic procedures. The primary objective of the system is to maintain forensic integrity while enabling investigators to derive meaningful insights from digital artefacts in a controlled and auditable environment.
 
-        # For simplicity, print the login info. In a real app, you'd validate it.
-        print(f"Investigator ID: {investigator_id}")
-        print(f"Password: {password}")
+CHAPTER 1 – INTRODUCTION
+1.1 Background
 
-        # Store investigator_id in session
-        session['investigator_id'] = investigator_id
+With the exponential growth of digital devices and online infrastructure, cybercrime has become increasingly sophisticated. Investigators are now required to analyse vast volumes of heterogeneous digital data such as logs, binaries, documents, and network artefacts. Traditional forensic workflows rely on multiple isolated tools for evidence acquisition, hashing, inspection, and reporting, which often results in fragmented analysis and procedural inconsistency.
 
-        return redirect(url_for('index'))  # Redirect to the main page after login
+1.2 Problem Statement
 
-    return render_template('login.html')
+Modern digital investigations lack a unified system that ensures:
+Secure evidence handling
+Integrity verification
+Low-level data inspection
+Analytical visualisation
+Automated documentation
 
-# Main page route (index.html)
-@app.route('/index')
-def index():
-    if 'investigator_id' not in session:
-        return redirect(url_for('login'))  # Redirect to login if not logged in
-    return render_template('index.html')
+This project proposes a single integrated solution to collect, preserve, analyse, and visualise data from compromised systems while maintaining forensic soundness.
 
-# Collect evidence route
-@app.route('/collect', methods=['POST'])
-def collect_evidence():
-    if 'evidence-file' not in request.files:
-        return jsonify({"error": "No file uploaded"}), 400
+CHAPTER 2 – AIM AND OBJECTIVES
+2.1 Aim
 
-    file = request.files['evidence-file']
-    file_id = str(uuid.uuid4())
-    file_path = os.path.join(data_dir, file_id + "_" + file.filename)
-    file.save(file_path)
+To design and implement a scalable and modular digital forensic framework that supports secure evidence handling, analytical inspection, and investigator-centric reporting.
 
-    return jsonify({"message": "File uploaded successfully", "file_id": file_id, "filename": file.filename}), 200
+2.2 Objectives
 
-# Preserve evidence route
-@app.route('/preserve', methods=['POST'])
-def preserve_evidence():
-    data = request.get_json()
-    if not data or 'file_id' not in data or 'algorithm' not in data:
-        return jsonify({"error": "Invalid input"}), 400
+To enable secure digital evidence acquisition
+To preserve evidence using cryptographic hashing
+To perform Shannon entropy analysis for anomaly detection
+To allow hex dump inspection of binary artefacts
+To provide visual analytics for forensic interpretation
+To generate structured forensic reports
 
-    file_id = data['file_id']
-    algorithm = data['algorithm']
-    files = [f for f in os.listdir(data_dir) if f.startswith(file_id)]
+CHAPTER 3 – SYSTEM ARCHITECTURE
 
-    if not files:
-        return jsonify({"error": "File not found"}), 404
+The system follows a layered architecture:
 
-    file_path = os.path.join(data_dir, files[0])
-    hash_function = getattr(hashlib, algorithm, None)
+Investigator  
+   ↓  
+Web Interface (HTML/CSS/JS)  
+   ↓  
+Flask Backend (Python)  
+   ↓  
+MySQL Database  
+   ↓  
+Analytics Engines  
+   ↓  
+Report Generator  
 
-    if not hash_function:
-        return jsonify({"error": "Unsupported hashing algorithm"}), 400
 
-    with open(file_path, 'rb') as f:
-        file_hash = hash_function(f.read()).hexdigest()
+Each layer is logically isolated, ensuring modularity, scalability, and maintainability.
 
-    return jsonify({"file_id": file_id, "hash": file_hash, "algorithm": algorithm}), 200
+CHAPTER 4 – TECHNOLOGY STACK
+Layer	Technology
+Backend	Python, Flask
+Frontend	HTML, CSS, JavaScript
+Database	MySQL
+Security	Hashlib (MD5, SHA-512, SHA-256)
+Analytics	Custom Python Modules
+Visualisation	Chart.js / Matplotlib
+Deployment	Localhost
 
-# Analyze evidence route
-@app.route('/analyze', methods=['POST'])
-def analyze_evidence():
-    data = request.get_json()
-    if not data or 'file_id' not in data or 'analysis_type' not in data:
-        return jsonify({"error": "Invalid input"}), 400
+CHAPTER 5 – FUNCTIONAL MODULES
+5.1 Evidence Collection Module
 
-    file_id = data['file_id']
-    analysis_type = data['analysis_type']
-    files = [f for f in os.listdir(data_dir) if f.startswith(file_id)]
+Allows investigators to upload digital artefacts.
+Each file is assigned a unique UUID and stored in a secure evidence directory while metadata is recorded in MySQL.
 
-    if not files:
-        return jsonify({"error": "File not found"}), 404
+5.2 Evidence Preservation Module
 
-    file_path = os.path.join(data_dir, files[0])
-    analysis_result = ""
+Uses cryptographic hashing to ensure integrity.
 
-    if analysis_type == "file":
-        analysis_result = os.stat(file_path)
-    elif analysis_type == "logs":
-        with open(file_path, 'r') as f:
-            analysis_result = f.readlines()
-    else:
-        return jsonify({"error": "Unsupported analysis type"}), 400
+Supported algorithms:
 
-    return jsonify({"file_id": file_id, "analysis_type": analysis_type, "result": str(analysis_result)}), 200
+MD5
+SHA-512
+SHA-256
 
-# Generate report route
-@app.route('/generate-report', methods=['POST'])
-def generate_report():
-    data = request.get_json()
-    if not data or 'file_id' not in data or 'format' not in data:
-        return jsonify({"error": "Invalid input"}), 400
+Any modification to evidence results in a hash mismatch, indicating tampering.
 
-    file_id = data['file_id']
-    report_format = data['format']
+CHAPTER 6 – SHANNON ENTROPY ANALYSIS
 
-    # Mocked report generation for demonstration purposes
-    report_content = f"Report for file_id: {file_id}\nGenerated in format: {report_format}\n\n[Analysis Results Here]"
-    report_filename = f"report_{file_id}.{report_format}"
-    report_path = os.path.join(data_dir, report_filename)
+Shannon entropy measures the randomness of data within a file.
 
-    with open(report_path, 'w') as f:
-        f.write(report_content)
+Used to:
 
-    return send_file(report_path, as_attachment=True)
+Detect encrypted or compressed files
+Identify obfuscated malware
+Flag suspicious binaries
 
-if __name__ == '__main__':
-    app.run(debug=True)
+Interpretation:
+
+Low entropy → structured data
+High entropy → encrypted/packed content
+
+CHAPTER 7 – HEX DUMP ANALYSIS
+
+Hex dump provides a raw binary view of digital artefacts.
+
+Used to:
+
+Inspect file headers (magic numbers)
+Detect embedded payloads
+Analyse executable structure
+Identify hidden metadata
+
+This enables investigators to perform low-level forensic inspection beyond surface metadata.
+
+CHAPTER 8 – VISUAL ANALYTICS
+
+The system includes interactive dashboards displaying:
+
+Case density graphs
+File size comparisons
+Hash verification summaries
+RBAC visualization
+
+Visual analytics transforms raw forensic data into cognitive insights, enabling faster investigative reasoning.
+
+CHAPTER 9 – DATABASE DESIGN (MySQL)
+
+The MySQL database stores:
+
+Investigator details
+Evidence metadata
+Hash values
+Analysis logs
+Report references
+
+This ensures:
+
+Traceability
+Auditability
+Reproducibility of investigations
+
+CHAPTER 10 – HOW TO RUN THE PROJECT
+Step 1 – Clone Repository
+
+git clone https://github.com/Maverick-B9/Digital-Forensic-Tool.git
+cd Digital-Forensic-Tool
+
+Step 2 – Install Dependencies
+
+pip install flask mysql-connector-python
+
+Step 3 – Configure MySQL
+
+Create database
+Update credentials in .env file
+
+Step 4 – Run Application
+
+python app.py
+
+Step 5 – Open in Browser
+http://127.0.0.1:5000/
+
+CHAPTER 11 – INVESTIGATOR WORKFLOW
+
+Login
+
+Upload evidence
+
+Generate hash
+
+Perform entropy analysis
+
+Perform hex dump inspection
+
+View visual analytics
+
+Generate forensic report
+
+CHAPTER 12 – LIMITATIONS
+
+Not legally certified for courtroom use
+No live memory acquisition
+No kernel-level monitoring
+No AI-based malware classification
+
+CHAPTER 13 – FUTURE ENHANCEMENTS
+
+Blockchain-based chain of custody
+Court-admissible reporting system
+Network packet analysis
+Timeline reconstruction
+AI-driven threat classification
+Cloud-based evidence vault
+
+LEGAL AND ETHICAL DISCLAIMER
+
+This tool is developed strictly for educational and research purposes.
+It must not be used for unauthorised surveillance, privacy invasion, or illegal investigations.
+
+CONCLUSION
+
+The Digital Forensic Investigation Tool stands as a unified, modular, and analytically powerful forensic framework. By integrating evidence preservation, entropy analysis, hex dump inspection, and visual analytics within a single platform, the system transforms fragmented investigative workflows into a coherent and auditable digital forensic ecosystem.
